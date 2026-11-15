@@ -207,7 +207,8 @@
     var row = document.createElement('div');
     row.className = 'day-row';
 
-    var label = document.createElement('div');
+    var label = document.createElement('button'); // 押すと上の予定をその日まで送る
+    label.type = 'button';
     label.className = 'day-name' + (i === 0 ? ' sun' : i === 6 ? ' sat' : '');
     var dow = document.createElement('span');
     dow.className = 'dow';
@@ -535,19 +536,17 @@
       });
   }
 
-  // 曜日の行を触ったら、上の予定をその日まで送る
+  // 曜日(日・月…)を押したときだけ、上の予定をその日まで送る(2026-11-16 本人の希望。画面を動かしても勝手には送らない)
   function scrollAgendaTo(i) {
     var g = dayGroups[i];
     if (!g) return;
     calBody.scrollTo({ top: g.offsetTop, behavior: 'smooth' });
   }
-  var followDay = -1;
   rows.forEach(function (r, i) {
-    r.row.addEventListener('pointerdown', function () { followDay = i; scrollAgendaTo(i); });
-    r.row.addEventListener('focusin', function () { followDay = i; scrollAgendaTo(i); });
+    r.row.querySelector('.day-name').addEventListener('click', function () { scrollAgendaTo(i); });
   });
 
-  // 画面を下げると予定は上に残る（CSS の sticky）。そのとき、すぐ下に見えている曜日まで予定を送る
+  // 画面を下げると予定は上に残る（CSS の sticky）
   var scrollTicking = false;
   function onPageScroll() {
     scrollTicking = false;
@@ -556,14 +555,6 @@
     calSection.classList.toggle('is-stuck', stuck);
     var bottom = calSection.hidden ? 0 : calSection.getBoundingClientRect().bottom;
     document.documentElement.style.scrollPaddingTop = bottom + 'px'; // 選んだ行が予定の下に隠れないように
-    if (!stuck) return;
-    for (var i = 0; i < rows.length; i++) {
-      var rect = rows[i].row.getBoundingClientRect();
-      if (rect.bottom > bottom + rect.height * 0.4) {
-        if (i !== followDay) { followDay = i; scrollAgendaTo(i); }
-        return;
-      }
-    }
   }
   window.addEventListener('scroll', function () {
     if (!scrollTicking) { scrollTicking = true; setTimeout(onPageScroll, 60); }
