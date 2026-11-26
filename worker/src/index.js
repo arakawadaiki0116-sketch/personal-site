@@ -51,7 +51,8 @@ async function handleEvents(url, ch, env) {
   const fromMs = Date.UTC(+m[1], +m[2] - 1, +m[3]) - 9 * 3600e3; // 日本時間の 0:00
   const toMs = fromMs + days * 86400e3;
 
-  const sources = String(env.ICS_URLS || '').split(/\s+/).filter(Boolean);
+  // ICS_URLS: Googleカレンダー本体 / EXTRA_ICS_URLS: Twin:te・日本の祝日など、ほかのカレンダー
+  const sources = (String(env.ICS_URLS || '') + ' ' + String(env.EXTRA_ICS_URLS || '')).split(/\s+/).filter(Boolean);
   if (!sources.length) return json({ error: 'not_configured' }, 503, ch);
 
   const results = await Promise.all(sources.map(async (src, i) => {
