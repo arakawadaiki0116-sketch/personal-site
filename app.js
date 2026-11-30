@@ -592,11 +592,13 @@
   }
 
   // ---- メッセージ ----
+  // メッセージの時刻は 08:00 のように時を2けたにする(2026-11-30 本人の希望。画面のダイヤルは 8:00 のまま)
+  function hh(label) { var p = label.split(':'); return pad2(+p[0]) + ':' + p[1]; }
   function buildText() {
     var lines = ['以下、' + md(weekStart) + '以降のシフトです。', ''];
     state.days.forEach(function (d, i) {
       var head = '(' + DAY_NAMES[i] + ') ';
-      lines.push(d.off ? head + '不可' : head + d.start + 'から' + d.end);
+      lines.push(d.off ? head + '不可' : head + hh(d.start) + 'から' + hh(d.end));
     });
     lines.push('');
     lines.push('一日の勤務時間は' + state.hours + '時間以下。一週間の勤務回数は' + state.limit + '回以下でお願いします。');
