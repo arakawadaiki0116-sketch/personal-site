@@ -19,4 +19,4 @@ id = "c4681abda0644728a95a49945a366a1b"
 #   ALLOWED_EMAIL  : ログインを許すメールアドレス
 #   SESSION_SECRET : 通行証の署名に使う鍵（変えると全端末がログアウト）
 #   ICS_URLS       : Googleカレンダーの「iCal形式の非公開URL」（複数なら空白区切り）
-#   EXTRA_ICS_URLS : ほかのカレンダーの .ics（Twin:te の時間割・日本の祝日など。空白区切り）
+#   EXTRA_ICS_URLS : ほかのカレンダーの .ics（いまは日本の祝日だけ。Twin:te は 2026-11-30 に外した。空白区切り）
