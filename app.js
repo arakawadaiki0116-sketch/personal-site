@@ -87,7 +87,7 @@
       '<div class="row">' +
         '<button type="button" class="dname" aria-expanded="false"><b>' + name + '</b><i class="num">' + md(addDays(weekStart, i)) + '</i></button>' +
         '<div class="lane"><div class="bar" role="group" aria-label="' + name + '曜の希望時間"><span class="offmark">不可</span></div>' +
-        '<div class="meta"><span class="t num"></span><span class="len num"></span></div><p class="warnline"></p></div>' +
+        '<div class="meta"><span class="t num"></span></div><p class="warnline"></p></div>' +
       '</div>' +
       '<div class="edit"><div class="ctrls">' +
         '<div class="step"><label>開始</label><button type="button" data-k="start" data-d="-30" aria-label="開始を30分早く">−</button><output class="num"></output><button type="button" data-k="start" data-d="30" aria-label="開始を30分遅く">+</button></div>' +
@@ -99,7 +99,7 @@
     var r = {
       el: el, bar: bar, busy: [], clash: [],
       av: document.createElement('span'),
-      t: el.querySelector('.meta .t'), len: el.querySelector('.len'), warn: el.querySelector('.warnline'),
+      t: el.querySelector('.meta .t'), warn: el.querySelector('.warnline'),
       outs: el.querySelectorAll('.edit output'), tog: el.querySelector('.toggle'), list: el.querySelector('.events'),
       name: el.querySelector('.dname')
     };
@@ -166,7 +166,6 @@
       r.bar.appendChild(el); r.clash.push(el);
     });
     r.t.textContent = d.off ? '不可' : d.start + '〜' + d.end;
-    var len = (e - s) / 60; r.len.textContent = d.off ? '' : (len % 1 ? len.toFixed(1) : len) + '時間';
     r.warn.textContent = c.length ? c.map(function (x) { return x.v.title + ' ' + evTime(x.v); }).join('、') + ' と重なる' : '';
     r.outs[0].textContent = d.start; r.outs[1].textContent = d.end;
     r.tog.setAttribute('aria-pressed', String(d.off));

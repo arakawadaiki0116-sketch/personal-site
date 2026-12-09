@@ -5,7 +5,7 @@
 */
 :root{
   --paper:#f2f3f1; --sheet:#fbfbfa; --ink:#1a1c1e; --ink-2:#575c61; --ink-3:#8a8f94;
-  --rule:#d9dcd8; --rule-2:#c4c8c3; --grid:#e8eae7;
+  --rule:#d9dcd8; --rule-2:#c4c8c3; --grid:#dfe2de; --grid-2:#eef0ed;
   --avail:#0f8a4b; --avail-ink:#ffffff; --avail-soft:#d6ecdf;
   --busy:#9aa09b; --warn:#b45309; --warn-soft:#fbead6;
   --sun:#b3261e; --sat:#1f5f8b; --send:#06c755;
@@ -13,14 +13,14 @@
 :root{color-scheme:light}
 @media (prefers-color-scheme: dark){:root:not([data-theme=light]){color-scheme:dark;
     --paper:#111312; --sheet:#181b19; --ink:#e7e9e7; --ink-2:#a3a9a5; --ink-3:#737a76;
-    --rule:#2a2e2b; --rule-2:#3a3f3b; --grid:#222623;
+    --rule:#2a2e2b; --rule-2:#3a3f3b; --grid:#2a2e2b; --grid-2:#1f2321;
     --avail:#34c27a; --avail-ink:#06210f; --avail-soft:#16301f;
     --busy:#6c736e; --warn:#f0a456; --warn-soft:#3a2711;
     --sun:#f08a80; --sat:#86b8de;
   }}
 :root[data-theme=dark]{color-scheme:dark;
     --paper:#111312; --sheet:#181b19; --ink:#e7e9e7; --ink-2:#a3a9a5; --ink-3:#737a76;
-    --rule:#2a2e2b; --rule-2:#3a3f3b; --grid:#222623;
+    --rule:#2a2e2b; --rule-2:#3a3f3b; --grid:#2a2e2b; --grid-2:#1f2321;
     --avail:#34c27a; --avail-ink:#06210f; --avail-soft:#16301f;
     --busy:#6c736e; --warn:#f0a456; --warn-soft:#3a2711;
     --sun:#f08a80; --sat:#86b8de;
@@ -64,7 +64,8 @@ main{max-width:600px;margin:0 auto;padding:24px 16px 160px}
 
 .bar{position:relative;height:32px;border-radius:2px;touch-action:none;cursor:ew-resize;
   background:
-    repeating-linear-gradient(to right,var(--grid) 0 1px,transparent 1px calc(100%/7));}
+    repeating-linear-gradient(to right,var(--grid) 0 1px,transparent 1px calc(100%/7)),
+    repeating-linear-gradient(to right,var(--grid-2) 0 1px,transparent 1px calc(100%/28));}
 .busy{position:absolute;top:0;bottom:0;border-radius:2px;
   background:repeating-linear-gradient(135deg,var(--busy) 0 1.5px,transparent 1.5px 5px);opacity:.75}
 .avail{position:absolute;top:6px;bottom:6px;border-radius:2px;background:var(--avail);transition:left .12s,width .12s}
@@ -79,7 +80,6 @@ main{max-width:600px;margin:0 auto;padding:24px 16px 160px}
 
 .meta{display:flex;gap:12px;align-items:baseline;margin-top:8px;font-size:15px}
 .meta .t{font-weight:600}
-.meta .len{font-size:13px;color:var(--ink-3)}
 .off .meta .t{color:var(--ink-3);font-weight:400}
 .warnline{margin:4px 0 0;font-size:13px;color:var(--warn);font-weight:600}
 .warnline:empty{display:none}
