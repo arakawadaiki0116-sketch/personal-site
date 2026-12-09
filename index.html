@@ -3,54 +3,43 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#17181a" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f2f3f1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111312" media="(prefers-color-scheme: dark)">
   <title>シフト希望</title>
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <main>
-    <header class="page-head">
+    <header class="head">
+      <p class="range num" id="range"></p>
       <h1>シフト希望</h1>
-      <p class="week-range"><span id="weekStart"></span><span class="tilde">〜</span><span id="weekEnd"></span></p>
     </header>
 
-    <section id="calendarSection" aria-labelledby="h-cal" hidden>
-      <h2 id="h-cal">予定</h2>
-      <div id="calendarBody" class="cal-body" aria-live="polite"></div>
+    <div id="account" class="account" aria-live="polite"></div>
+
+    <div class="axis" aria-hidden="true"><span></span><div class="axis-scale num" id="axis"></div></div>
+    <div class="week" id="week"></div>
+
+    <div class="limits">
+      <div class="step"><label>1日の上限</label><button type="button" data-lim="hours" data-d="-1" aria-label="1日の上限を減らす">−</button><output class="num" id="hours"></output><button type="button" data-lim="hours" data-d="1" aria-label="1日の上限を増やす">+</button></div>
+      <div class="step"><label>週の上限</label><button type="button" data-lim="limit" data-d="-1" aria-label="週の上限を減らす">−</button><output class="num" id="limit"></output><button type="button" data-lim="limit" data-d="1" aria-label="週の上限を増やす">+</button></div>
+    </div>
+
+    <section class="msg">
+      <h2>メッセージ</h2>
+      <textarea id="preview" rows="12" readonly aria-label="メッセージ"></textarea>
     </section>
 
-    <section aria-labelledby="h-days">
-      <h2 id="h-days">希望時間</h2>
-      <div id="days" class="day-list"></div>
-      <label class="limit">
-        <span>一日の勤務時間の上限</span>
-        <span class="limit-input"><select id="hours"></select>時間</span>
-      </label>
-      <label class="limit">
-        <span>週の勤務回数の上限</span>
-        <span class="limit-input"><select id="limit"></select>回</span>
-      </label>
-    </section>
-
-    <section aria-labelledby="h-text">
-      <h2 id="h-text">メッセージ</h2>
-      <textarea id="preview" rows="12" readonly aria-labelledby="h-text"></textarea>
-    </section>
-
-    <details id="calendarSettings" class="settings">
+    <details class="settings">
       <summary>ログインの設定</summary>
-      <div id="calendarSettingsBody" class="field"></div>
+      <div id="settingsBody" class="field"></div>
     </details>
   </main>
 
-  <div class="send-bar">
-    <div class="send-inner">
-      <p id="conflictNote" class="status warn" role="status"></p>
-      <p id="sendStatus" class="status" role="status"></p>
-      <button type="button" id="send" class="primary">送信</button>
-    </div>
-  </div>
-  <script src="app.js?v=2"></script>
+  <div class="send"><div class="send-in">
+    <p class="send-note" id="note" role="status"></p>
+    <button type="button" id="send">送信</button>
+  </div></div>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

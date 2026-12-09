@@ -1,375 +1,139 @@
-/* 方向性：紙のメモ帳のような、静かな業務ツール。色は墨とアクセント1色だけ。 */
-:root {
-  --bg: #f6f5f1;
-  --surface: #ffffff;
-  --ink: #1d1e20;
-  --ink-2: #5f6166;
-  --ink-3: #8d9096;
-  --line: #e3e1db;
-  --line-strong: #cfccc4;
-  --accent: #1f5f8b;
-  --accent-ink: #ffffff;
-  --line-green: #06c755; /* LINE の緑 */
-  --accent-soft: #e6eef5;
-  --sun: #b3261e;
-  --sat: #1f5f8b;
-  --off-bg: #f1efea;
-  --warn: #a15c00;
-  --warn-soft: #fdf1dc;
-  --radius: 10px;
-  --gap: 16px;
+/*
+  方向: 店のシフト表(紙の横棒の表)を手もとで引く道具。
+  色の役目: 緑=入れる時間(送信ボタンも同じ緑の系統で1色に)/ 斜線の灰=大学の予定 / 琥珀=重なり。
+  ほかは墨と紙だけ。字の大きさは 13・15・17・34 の4段。余白は 8 の倍数。角丸は 2・4・8 の3段。
+*/
+:root{
+  --paper:#f2f3f1; --sheet:#fbfbfa; --ink:#1a1c1e; --ink-2:#575c61; --ink-3:#8a8f94;
+  --rule:#d9dcd8; --rule-2:#c4c8c3; --grid:#e8eae7;
+  --avail:#0f8a4b; --avail-ink:#ffffff; --avail-soft:#d6ecdf;
+  --busy:#9aa09b; --warn:#b45309; --warn-soft:#fbead6;
+  --sun:#b3261e; --sat:#1f5f8b; --send:#06c755;
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #17181a;
-    --surface: #202124;
-    --ink: #ececea;
-    --ink-2: #a9abb0;
-    --ink-3: #7c7f85;
-    --line: #2e3034;
-    --line-strong: #3d4045;
-    --accent: #7fb2d9;
-    --accent-ink: #10202c;
-    --accent-soft: #1e2d39;
-    --sun: #f08a80;
-    --sat: #7fb2d9;
-    --off-bg: #1b1c1e;
-    --warn: #f0b45a;
-    --warn-soft: #3a2c14;
+:root{color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme=light]){color-scheme:dark;
+    --paper:#111312; --sheet:#181b19; --ink:#e7e9e7; --ink-2:#a3a9a5; --ink-3:#737a76;
+    --rule:#2a2e2b; --rule-2:#3a3f3b; --grid:#222623;
+    --avail:#34c27a; --avail-ink:#06210f; --avail-soft:#16301f;
+    --busy:#6c736e; --warn:#f0a456; --warn-soft:#3a2711;
+    --sun:#f08a80; --sat:#86b8de;
+  }}
+:root[data-theme=dark]{color-scheme:dark;
+    --paper:#111312; --sheet:#181b19; --ink:#e7e9e7; --ink-2:#a3a9a5; --ink-3:#737a76;
+    --rule:#2a2e2b; --rule-2:#3a3f3b; --grid:#222623;
+    --avail:#34c27a; --avail-ink:#06210f; --avail-soft:#16301f;
+    --busy:#6c736e; --warn:#f0a456; --warn-soft:#3a2711;
+    --sun:#f08a80; --sat:#86b8de;
   }
-}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+  font-size:15px;line-height:1.5;font-feature-settings:"palt"}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
 
-* { box-sizing: border-box; }
+main{max-width:600px;margin:0 auto;padding:24px 16px 160px}
 
-html { -webkit-text-size-adjust: 100%; }
+/* 見出し: 主役は週の日付だけ */
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding:0 0 16px}
+.head h1{margin:0;font-size:13px;font-weight:600;color:var(--ink-2);letter-spacing:.04em}
+.range{margin:0;font-size:34px;font-weight:700;line-height:1.1;letter-spacing:-.01em}
+.range .to{color:var(--ink-3);font-weight:400;margin:0 2px}
+.range small{font-size:15px;font-weight:600;color:var(--ink-2);margin-left:2px}
 
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
-  background: var(--bg);
-  color: var(--ink);
-  line-height: 1.5;
-  font-feature-settings: "palt";
-}
+/* 時間の目盛り(上に固定) */
+.axis{position:sticky;top:0;z-index:3;background:var(--paper);
+  display:grid;grid-template-columns:56px 1fr;padding:8px 0 4px;border-bottom:1px solid var(--rule-2)}
+.axis-scale{position:relative;height:16px}
+.axis-scale span{position:absolute;transform:translateX(-50%);font-size:13px;color:var(--ink-3)}
+.axis-scale span:first-child{transform:none}
+.axis-scale span:last-child{transform:translateX(-100%)}
 
-main {
-  max-width: 560px;
-  margin: 0 auto;
-  padding: 24px 16px 120px; /* 下は送信バーの分あける */
-}
+/* 1日の行 */
+.week{background:var(--sheet);border-bottom:1px solid var(--rule)}
+.day{border-top:1px solid var(--rule)}
+.day:first-child{border-top:0}
+.row{display:grid;grid-template-columns:56px 1fr;align-items:start;padding:12px 0 12px}
+.dname{border:0;background:none;padding:0 0 0 8px;text-align:left;line-height:1.15}
+.dname b{display:block;font-size:17px}
+.dname i{font-style:normal;font-size:13px;color:var(--ink-3)}
+.sun .dname b{color:var(--sun)} .sat .dname b{color:var(--sat)}
+.lane{padding-right:8px;min-width:0}
 
-.visually-hidden {
-  position: absolute; width: 1px; height: 1px;
-  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
-}
+.bar{position:relative;height:32px;border-radius:2px;touch-action:none;cursor:ew-resize;
+  background:
+    repeating-linear-gradient(to right,var(--grid) 0 1px,transparent 1px calc(100%/7));}
+.busy{position:absolute;top:0;bottom:0;border-radius:2px;
+  background:repeating-linear-gradient(135deg,var(--busy) 0 1.5px,transparent 1.5px 5px);opacity:.75}
+.avail{position:absolute;top:6px;bottom:6px;border-radius:2px;background:var(--avail);transition:left .12s,width .12s}
+.avail::before,.avail::after{content:"";position:absolute;top:-6px;bottom:-6px;width:3px;border-radius:2px;background:var(--avail)}
+.avail::before{left:-1px} .avail::after{right:-1px}
+.clash{position:absolute;top:6px;bottom:6px;background:var(--warn);opacity:.9}
+.off .bar{cursor:pointer}
+.off .avail,.off .clash{display:none}
+.offmark{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+  font-size:13px;color:var(--ink-3);letter-spacing:.2em}
+.off .offmark{display:flex}
 
-/* ---- 見出し ---- */
-.page-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-h1 { font-size: 1.25rem; font-weight: 700; margin: 0; letter-spacing: 0.02em; }
-.week-range {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.week-range .tilde { color: var(--ink-3); margin: 0 4px; font-weight: 400; }
+.meta{display:flex;gap:12px;align-items:baseline;margin-top:8px;font-size:15px}
+.meta .t{font-weight:600}
+.meta .len{font-size:13px;color:var(--ink-3)}
+.off .meta .t{color:var(--ink-3);font-weight:400}
+.warnline{margin:4px 0 0;font-size:13px;color:var(--warn);font-weight:600}
+.warnline:empty{display:none}
 
-section { margin-top: 28px; }
-section:first-of-type { margin-top: 0; }
-h2 {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--ink-2);
-  margin: 0 0 8px;
-  letter-spacing: 0.04em;
-}
+/* 開いたときの編集 */
+.edit{display:none;padding:0 8px 16px 8px}
+.open .edit{display:block}
+.open .row{padding-bottom:8px}
+.ctrls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.step{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;grid-template-rows:auto 56px;
+  border:1px solid var(--rule-2);border-radius:8px;background:var(--sheet);overflow:hidden}
+.step label{grid-column:1/-1;font-size:13px;color:var(--ink-2);padding:8px 0 0;text-align:center}
+.step button{height:56px;border:0;background:none;font-size:24px;line-height:1;color:var(--ink);touch-action:manipulation}
+.step button:active{background:var(--grid)}
+.step button:disabled{color:var(--ink-3);opacity:.4;cursor:default}
+.step output{align-self:center;text-align:center;font-weight:700;font-size:17px;white-space:nowrap}
+.toggle{grid-column:1/-1;height:48px;border:1px solid var(--rule-2);border-radius:8px;background:none;color:var(--ink-2)}
+.toggle[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper);font-weight:600}
+.off .step{opacity:.4;pointer-events:none}
+.events{list-style:none;margin:16px 0 0;padding:0;font-size:13px;color:var(--ink-2)}
+.events li{display:grid;grid-template-columns:96px 1fr;gap:8px;padding:2px 0}
+.events li.hit{color:var(--warn);font-weight:600}
+.events .t{font-variant-numeric:tabular-nums}
 
-/* ---- 入力部品の共通 ---- */
-button, select, input {
-  font: inherit;
-  font-size: 1rem; /* iOS で拡大されない大きさ */
-  color: inherit;
-}
-select, input[type="date"], input[type="email"] {
-  min-height: 44px;
-  padding: 0 10px;
-  border: 1px solid var(--line-strong);
-  border-radius: 8px;
-  background: var(--surface);
-  font-variant-numeric: tabular-nums;
-}
-select:focus-visible, input:focus-visible, button:focus-visible, textarea:focus-visible, summary:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-button { cursor: pointer; }
+/* 上限 */
+.limits{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:24px}
 
-/* ---- 曜日の行 ---- */
-.day-list {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
-.day-row {
-  display: grid;
-  grid-template-columns: 3.2em 1fr auto;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px 8px 14px;
-}
-.day-row + .day-row { border-top: 1px solid var(--line); }
+/* メッセージ */
+.msg{margin-top:48px}
+.msg h2{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--ink-2);letter-spacing:.04em}
+.msg textarea{display:block;width:100%;resize:vertical;color:var(--ink);margin:0;padding:16px;background:var(--sheet);border:1px solid var(--rule);border-radius:4px;
+  font:inherit;font-size:15px;line-height:1.8;white-space:pre-wrap;font-variant-numeric:tabular-nums;font-feature-settings:normal}
 
-.day-name {
-  display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2;
-  padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.dow { font-weight: 700; font-size: 1.0625rem; }
-.date { font-size: 0.8125rem; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-.day-name.sun .dow { color: var(--sun); }
-.day-name.sat .dow { color: var(--sat); }
+/* 送信 */
+.send{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--paper);border-top:1px solid var(--rule-2);
+  padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.send-in{max-width:600px;margin:0 auto;display:flex;gap:16px;align-items:center}
+.send-note{flex:1;margin:0;font-size:13px;color:var(--ink-2);line-height:1.4}
+.send-note.w{color:var(--warn);font-weight:600}
+.send button{flex:0 0 40%;height:48px;border:0;border-radius:8px;background:var(--send);color:#fff;font-size:17px;font-weight:700;letter-spacing:.1em}
+.send button:active{transform:scale(.98)}
+@media (prefers-reduced-motion: reduce){.avail{transition:none}.send button:active{transform:none}}
+@media (max-width:360px){.range{font-size:28px}.row{grid-template-columns:48px 1fr}.axis{grid-template-columns:48px 1fr}}
 
-.times { display: flex; align-items: center; gap: 4px; min-width: 0; }
-.sep { color: var(--ink-3); }
-
-/* 時刻ダイヤル：上下にスワイプして回す。真ん中の帯に入った値が選ばれる */
-.dial {
-  --item: 34px;
-  position: relative;
-  flex: 1 1 0;
-  min-width: 0;
-  height: calc(var(--item) * 3);
-  border: 1px solid var(--line-strong);
-  border-radius: 8px;
-  background: var(--surface);
-  overflow: hidden;
-}
-.dial::before { /* 選択中の帯 */
-  content: "";
-  position: absolute;
-  left: 4px; right: 4px;
-  top: var(--item);
-  height: var(--item);
-  border-radius: 6px;
-  background: var(--accent-soft);
-  pointer-events: none;
-}
-.dial-scroll {
-  position: relative;
-  height: 100%;
-  overflow-y: scroll;
-  scroll-snap-type: y mandatory;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
-  touch-action: pan-y;
-}
-.dial-scroll::-webkit-scrollbar { display: none; }
-.dial-scroll:focus-visible { outline: none; }
-.dial:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
-.dial-track { padding: var(--item) 0; }
-.dial-item {
-  height: var(--item);
-  line-height: var(--item);
-  text-align: center;
-  scroll-snap-align: center;
-  color: var(--ink-3);
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-  user-select: none;
-}
-.dial-item.is-selected { color: var(--ink); font-weight: 600; font-size: 1.0625rem; }
-.dial.is-disabled { background: var(--off-bg); border-color: var(--line); opacity: 0.45; }
-.dial.is-disabled .dial-scroll { pointer-events: none; overflow: hidden; }
-.dial.is-disabled::before { background: transparent; }
-
-.off-toggle { position: relative; display: inline-flex; }
-.off-toggle input {
-  position: absolute; inset: 0; margin: 0;
-  opacity: 0; cursor: pointer;
-}
-.off-toggle span {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-width: 52px; min-height: 44px;
-  padding: 0 10px;
-  border: 1px solid var(--line-strong);
-  border-radius: 8px;
-  color: var(--ink-2);
-  font-size: 0.9375rem;
-  user-select: none;
-}
-.off-toggle input:checked + span {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--bg);
-  font-weight: 600;
-}
-.off-toggle input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-.day-row.off .dow, .day-row.off .date { opacity: 0.55; }
-
-/* 予定と重なっている日 */
-.day-row.has-conflict { background: var(--warn-soft); box-shadow: inset 3px 0 0 var(--warn); }
-.conflict {
-  grid-column: 1 / -1;
-  margin: -2px 0 0;
-  font-size: 0.8125rem;
-  line-height: 1.4;
-  color: var(--warn);
-  font-weight: 600;
-}
-.conflict[hidden] { display: none; }
-.agenda-day li.is-conflict .agenda-time,
-.agenda-day li.is-conflict .agenda-title { color: var(--warn); }
-.status.warn { color: var(--warn); font-weight: 600; }
-
-.limit {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 12px;
-  padding: 0 4px;
-  color: var(--ink-2);
-}
-.limit-input { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); }
-.limit select { width: 64px; text-align: center; }
-
-.limit + .limit { margin-top: 8px; }
-
-/* ---- 予定（2日分ほどの高さで、中だけスクロール。画面を下げても上に残る） ---- */
-#calendarSection[hidden] { display: none; }
-#calendarSection {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  margin-left: -16px;
-  margin-right: -16px;
-  padding: 8px 16px 10px;
-  background: var(--bg);
-}
-#calendarSection.is-stuck {
-  padding-top: calc(8px + env(safe-area-inset-top));
-  box-shadow: 0 6px 12px -8px rgba(0, 0, 0, 0.25);
-}
-#calendarSection.is-stuck h2 { display: none; } /* 固定中は見出しを畳んで、予定を広く見せる */
-.cal-body {
-  position: relative; /* 曜日の見出しの位置を、この箱の中で測るため */
-  max-height: 196px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
-.agenda-day + .agenda-day { border-top: 1px solid var(--line); }
-.agenda-date {
-  position: sticky; top: 0;
-  padding: 6px 14px 2px;
-  background: var(--surface);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.agenda-date.sun { color: var(--sun); }
-.agenda-date.sat { color: var(--sat); }
-.agenda-day ul { list-style: none; margin: 0; padding: 0 14px 8px; }
-.agenda-day li {
-  display: grid;
-  grid-template-columns: 7.2em 8px 1fr;
-  align-items: center;
-  gap: 8px;
-  min-height: 28px;
-  font-size: 0.9375rem;
-}
-.agenda-time { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
-.agenda-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
-.agenda-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.agenda-day li.agenda-none { display: block; color: var(--ink-3); font-size: 0.875rem; }
-.cal-connect { padding: 16px; display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
-.cal-connect p, .cal-loading { margin: 0; color: var(--ink-2); font-size: 0.875rem; }
-.cal-loading { padding: 16px; }
-button.secondary {
-  min-height: 44px;
-  border: 1px solid var(--line-strong);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--ink);
-  font-weight: 600;
-}
-button.link {
-  border: 0; background: none; padding: 4px 0;
-  color: var(--ink-2); text-decoration: underline; font-size: 0.8125rem;
-  align-self: flex-start;
-}
-
-/* ---- 設定（一番下に小さく） ---- */
-.settings { margin-top: 36px; font-size: 0.8125rem; color: var(--ink-3); }
-.settings summary { cursor: pointer; padding: 6px 2px; width: max-content; }
-.field { display: flex; flex-direction: column; gap: 6px; padding: 4px 2px; color: var(--ink-2); }
-.field p { margin: 0; }
-.field input { width: 100%; color: var(--ink); }
-
-/* ---- メッセージ ---- */
-textarea {
-  display: block;
-  width: 100%;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.9375rem;
-  line-height: 1.75;
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: normal; /* 送る文面は詰めずに、そのままの字間で見せる */
-  resize: vertical;
-}
-
-/* ---- 送信バー（画面下に固定） ---- */
-.send-bar {
-  position: fixed;
-  left: 0; right: 0; bottom: 0;
-  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  -webkit-backdrop-filter: saturate(1.2) blur(8px);
-  backdrop-filter: saturate(1.2) blur(8px);
-  border-top: 1px solid var(--line);
-}
-.send-inner {
-  max-width: 560px;
-  margin: 0 auto;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-}
-.status { flex: 1 1 100%; margin: 0; font-size: 0.8125rem; color: var(--ink-2); } /* 送信ボタンの上に1行で出す */
-.status:empty { display: none; }
-button.primary {
-  flex: 1 1 auto;
-  min-height: 48px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--line-green);
-  color: #fff;
-  font-weight: 700;
-  font-size: 1.0625rem;
-  letter-spacing: 0.08em;
-}
-button.primary:active { filter: brightness(0.92); }
-
-@media (max-width: 360px) {
-  .day-row { grid-template-columns: 2.8em 1fr auto; gap: 6px; padding-left: 10px; }
-  .off-toggle span { min-width: 44px; padding: 0 6px; }
-  .dial-item.is-selected { font-size: 1rem; }
-}
+/* ログイン・予定の状態(週の表の上に1行) */
+.account{min-height:0;margin:0 0 8px}
+.account:empty{display:none}
+.account p{margin:0;font-size:13px;color:var(--ink-2)}
+.account button{width:100%;height:48px;margin-top:8px;border:1px solid var(--rule-2);border-radius:8px;background:var(--sheet);font-weight:600}
+.account p+button{margin-top:8px}
+/* 設定(一番下に小さく) */
+.settings{margin-top:48px;font-size:13px;color:var(--ink-3)}
+.settings summary{cursor:pointer;padding:8px 0;width:max-content}
+.field{display:flex;flex-direction:column;gap:8px;padding:0 0 8px;color:var(--ink-2)}
+.field p{margin:0}
+.field button{align-self:flex-start;border:0;background:none;padding:4px 0;color:var(--ink-2);text-decoration:underline;font-size:13px}
+.events li.allday .t{color:var(--ink-3)}
